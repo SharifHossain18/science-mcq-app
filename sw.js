@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumen-v64';
+const CACHE_NAME = 'lumen-v65';
 const DATA_CACHE = 'lumen-data-v7';
 
 const APP_SHELL = [
@@ -85,8 +85,8 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
             return Promise.all([
-                cache.addAll(APP_SHELL),
-                cache.addAll(CDN_URLS)
+                Promise.allSettled(APP_SHELL.map(u => cache.add(new Request(u, { cache: 'reload' })))),
+                Promise.allSettled(CDN_URLS.map(u => cache.add(u)))
             ]).catch(err => {
                 console.error('Pre-caching failed during service worker installation:', err);
             });
@@ -148,6 +148,27 @@ self.addEventListener('fetch', event => {
     }
 
     const clean = stripQuery(reqUrl);
+    const isCodeOrDoc = event.request.mode === 'navigate' || /\.(html|css|js|json)(\?|$)/i.test(clean);
+
+    // Network-first for HTML/CSS/JS so installed PWAs receive responsive/UI updates immediately
+    if (isCodeOrDoc && event.request.method === 'GET') {
+        event.respondWith(
+            caches.open(CACHE_NAME).then(cache =>
+                fetch(event.request).then(resp => {
+                    if (resp && resp.ok) cache.put(clean, resp.clone());
+                    return resp;
+                }).catch(() =>
+                    cache.match(clean).then(cached => {
+                        if (cached) return cached;
+                        if (event.request.mode === 'navigate') return cache.match('./index.html');
+                        return new Response('Offline', { status: 503 });
+                    })
+                )
+            )
+        );
+        return;
+    }
+
     event.respondWith(
         caches.open(CACHE_NAME).then(cache =>
             cache.match(clean).then(cached => {
