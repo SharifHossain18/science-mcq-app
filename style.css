@@ -1606,8 +1606,8 @@ input:checked + .slider:before {
 }
 .quiz-search:focus { border-color: var(--primary-blue); }
 
-/* Responsive styles */
-@media (max-width: 768px) {
+/* Responsive styles (mobile, high-DPI phones, touch tablets & desktop-mode mobile views) */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
     .app-layout {
         display: block;
         min-height: unset;
@@ -2656,7 +2656,7 @@ input:checked + .slider:before {
 }
 
 /* Mobile Overrides for CQ Card - Placed at the very end to guarantee correct specificity override */
-@media (max-width: 768px) {
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
     .cq-card {
         padding: 12px 10px !important;
         border-radius: 14px !important;
@@ -4097,7 +4097,7 @@ input:checked + .slider:before {
     from { transform: translateX(-50%) scale(0.8); opacity: 0; }
     to { transform: translateX(-50%) scale(1); opacity: 1; }
 }
-@media (max-width: 768px) {
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
     .answer-feedback {
         bottom: 72px;
         padding: 8px 18px;

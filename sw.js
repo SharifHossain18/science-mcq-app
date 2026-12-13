@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumen-v63';
+const CACHE_NAME = 'lumen-v64';
 const DATA_CACHE = 'lumen-data-v7';
 
 const APP_SHELL = [
